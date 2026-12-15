@@ -282,19 +282,19 @@
       }
     },
     "@hanamesh/release-platform-gate": {
-      "version": "0.1.12",
+      "version": "0.1.13",
       "license": "UNKNOWN: private development tool does not declare a license",
-      "source": "file:vendor/hanamesh-release-platform-gate-0.1.12.tgz",
-      "purpose": "Development-only R119b PASS platform closure and explicit installer exit qualification gate; never runtime or bundled",
+      "source": "file:vendor/hanamesh-release-platform-gate-0.1.13.tgz",
+      "purpose": "Development-only platform closure, installer qualification and next-tag publication gate; never runtime or bundled",
       "usedAs": [
         "devDependencies"
       ],
       "specs": {
-        "devDependencies": "file:vendor/hanamesh-release-platform-gate-0.1.12.tgz"
+        "devDependencies": "file:vendor/hanamesh-release-platform-gate-0.1.13.tgz"
       },
-      "sourceCommit": "95e54102f9380ea2e8e4d8a2e36eacd387c3f7e7",
-      "archiveSha256": "caf78747649b1dd37cbe9ba331351c81f94a48dc9e779aee83c75336140068d1",
-      "reviewDocs": "a24716374e2d35b8dfaa21131ae654f8b141ba67"
+      "sourceCommit": "620820e73f958fb14a9fd86e2036319be842560b",
+      "archiveSha256": "42f9cbb8bc22e21f030430a4733fbecb2ef5b7ae2e50aa71a15ae44974585937",
+      "reviewDocs": null
     },
     "@hanamesh/core": {
       "version": "0.3.33",
