@@ -108,6 +108,15 @@ function suitePresentation(value,item){
   return true;
 }
 
+// httpCard.installMethods: the source describes this agent method, never an install target.
+function validMarketplaceSource(method){
+  const source=method.marketplaceSource;
+  return method.kind==='agent'&&['claude','codex'].includes(method.channel)&&
+    own(source,['repo','ref'])&&Object.hasOwn(source,'repo')&&Object.hasOwn(source,'ref')&&
+    typeof source.repo==='string'&&/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/.test(source.repo)&&
+    typeof source.ref==='string'&&/^[0-9a-f]{40}$/.test(source.ref);
+}
+
 function validateHanaItem(item,maxSourceLinks){
   const optionalText={description:5000};
   const source=item?.source;
@@ -137,7 +146,8 @@ function validateHanaItem(item,maxSourceLinks){
   if(item.installMethods!==undefined){
     requireCondition(Array.isArray(item.installMethods),'INVALID_CATALOG_PAGE','Invalid catalog installation methods.');
     for(const method of item.installMethods){
-      requireCondition(own(method,['channel','kind','spec','command','allowBuild','sourceId','sourceRef','npmOwnership','target','targetUnavailableReason'])&&
+      requireCondition(own(method,['channel','kind','spec','command','allowBuild','sourceId','sourceRef','npmOwnership','target','targetUnavailableReason','marketplaceSource'])&&
+        (!Object.hasOwn(method,'marketplaceSource')||validMarketplaceSource(method))&&
         ['hanamesh','dsh','claude','codex','antigravity'].includes(method.channel)&&['npm','github','agent'].includes(method.kind)&&
         textWithin(method.spec,4096,true)&&(method.command===null||textWithin(method.command,4096,true))&&
         textWithin(method.sourceId,120,true)&&textWithin(method.sourceRef,512,true)&&Array.isArray(method.allowBuild)&&
