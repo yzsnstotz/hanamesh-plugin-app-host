@@ -1266,7 +1266,8 @@
             "hanamesh",
             "dsh",
             "claude",
-            "codex"
+            "codex",
+            "antigravity"
           ]
         },
         "kind": {
@@ -1316,6 +1317,39 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 160
+        },
+        "marketplaceSource": {
+          "type": "object",
+          "properties": {
+            "repo": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+/[a-z0-9_.-]+$"
+            },
+            "ref": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            }
+          },
+          "required": [
+            "repo",
+            "ref"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "dependentSchemas": {
+        "marketplaceSource": {
+          "properties": {
+            "kind": {
+              "const": "agent"
+            },
+            "channel": {
+              "enum": [
+                "claude",
+                "codex"
+              ]
+            }
+          }
         }
       }
     }
