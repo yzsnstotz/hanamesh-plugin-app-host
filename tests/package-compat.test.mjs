@@ -48,6 +48,12 @@ test('NPM-APPHOST-01: actual packed manifest keeps devkit development-only and t
     const licenses = JSON.parse(packedFile('docs/LICENSES.json'));
     assert.equal(licenses.package.version, manifest.version);
     assert.equal(licenses.package.license, manifest.license);
+    const gate = licenses.components['@hanamesh/release-platform-gate'];
+    const proof = JSON.parse(await readFile(new URL('../vendor/release-platform-gate.json', import.meta.url), 'utf8'));
+    for (const field of ['reviewDocs', 'sourceCommit', 'archiveSha256']) {
+      assert.ok(proof[field], field);
+      assert.equal(gate[field], proof[field], `packed release gate ${field}`);
+    }
     assert.equal(licenses.components['@hanamesh/lib-provision'].version,JSON.parse(await readFile(new URL(import.meta.resolve('@hanamesh/lib-provision/package.json')),'utf8')).version);
     assert.equal(licenses.components['@hanamesh/lib-provision'].license,'SEE LICENSE IN LICENSE');
     assert.equal(licenses.components['@hanamesh/lib-provision'].source,manifest.dependencies['@hanamesh/lib-provision']);

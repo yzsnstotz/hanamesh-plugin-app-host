@@ -294,7 +294,7 @@
       },
       "sourceCommit": "620820e73f958fb14a9fd86e2036319be842560b",
       "archiveSha256": "42f9cbb8bc22e21f030430a4733fbecb2ef5b7ae2e50aa71a15ae44974585937",
-      "reviewDocs": null
+      "reviewDocs": "80dc879eec9b9b0c01d84f1bd711103bddc65b7c"
     },
     "@hanamesh/core": {
       "version": "0.3.33",

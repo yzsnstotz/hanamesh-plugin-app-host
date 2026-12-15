@@ -42,10 +42,10 @@
     }
   ],
   "reviewTargetCommit": "620820e73f958fb14a9fd86e2036319be842560b",
-  "reviewCommit": null,
-  "reviewDocs": null,
-  "reviewReport": null,
-  "reviewStatus": "PENDING",
+  "reviewCommit": "620820e73f958fb14a9fd86e2036319be842560b",
+  "reviewDocs": "80dc879eec9b9b0c01d84f1bd711103bddc65b7c",
+  "reviewReport": "prd/2026-12-15-TLG13独审.md",
+  "reviewStatus": "PASS",
   "previousReview": {
     "reviewTargetCommit": "95e54102f9380ea2e8e4d8a2e36eacd387c3f7e7",
     "reviewCommit": "95e54102f9380ea2e8e4d8a2e36eacd387c3f7e7",
