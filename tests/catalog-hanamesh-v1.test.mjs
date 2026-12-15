@@ -19,6 +19,12 @@ test('HC29 current Indexer target-unavailable reason survives catalog validation
  assert.equal(itemKind(row),'listing');
  assert.throws(()=>validateProviderPage(page([{...row,installMethods:[{...row.installMethods[0],targetUnavailableReason:42}]}])),{code:'INVALID_CATALOG_PAGE'});
 });
+test('HC30 Antigravity agent installation fact (api-contracts 0.38.0 channel antigravity) is a listing, not a DSH install',()=>{
+ const row={...item(),installMethods:[{channel:'antigravity',kind:'agent',spec:'https://github.com/acme/agy-plugin',command:'agy plugin install https://github.com/acme/agy-plugin',allowBuild:[],sourceId:'antigravity-official',sourceRef:'acme/agy-plugin'}],oneClickInstall:{allowed:false,reason:null}}
+ assert.deepEqual(validateProviderPage(page([row])).items[0],row);
+ assert.equal(itemKind(row),'listing');
+ assert.throws(()=>validateProviderPage(page([{...row,installMethods:[{...row.installMethods[0],channel:'gemini'}]}])),{code:'INVALID_CATALOG_PAGE'});
+});
 test('HC02 application without npm remains visible; category/source do not authorize installation',()=>{const p=page();delete p.items[0].package;p.items[0].packageName=null;assert.deepEqual(validateProviderPage(p),p);assert.equal(p.items[0].catalogKind,'application');assert.equal(itemKind(p.items[0]),'listing','C-MARKET browse-only kind is distinct from catalog classification');assert.equal(isApplication(p.items[0]),false,'existing installable-app predicate must retain package requirement');});
 test('HC03 duplicate npm names preserve different directory identities and sources',()=>{const a=item(),b={...item(),id:'00000000-0000-4000-8000-000000000002',itemId:'00000000-0000-4000-8000-000000000002',source:{...item().source,sourceRef:'another/entry'}};assert.deepEqual(validateProviderPage(page([a,b])).items,[a,b]);});
 test('HC04 mismatching public directory/package identities and private payload are rejected',()=>{for(const mutate of [i=>{i.itemId='another';},i=>{i.packageName='@example/other';},i=>{i.ownerPrincipalId='private';},i=>{i.contentHash='private';},i=>{i.source.privateRaw={};}]){const p=page();mutate(p.items[0]);assert.throws(()=>validateProviderPage(p),{code:'INVALID_CATALOG_PAGE'});}});

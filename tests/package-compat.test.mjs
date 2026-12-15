@@ -48,6 +48,12 @@ test('NPM-APPHOST-01: actual packed manifest keeps devkit development-only and t
     const licenses = JSON.parse(packedFile('docs/LICENSES.json'));
     assert.equal(licenses.package.version, manifest.version);
     assert.equal(licenses.package.license, manifest.license);
+    const gate = licenses.components['@hanamesh/release-platform-gate'];
+    const proof = JSON.parse(await readFile(new URL('../vendor/release-platform-gate.json', import.meta.url), 'utf8'));
+    for (const field of ['reviewDocs', 'sourceCommit', 'archiveSha256']) {
+      assert.ok(proof[field], field);
+      assert.equal(gate[field], proof[field], `packed release gate ${field}`);
+    }
     assert.equal(licenses.components['@hanamesh/lib-provision'].version,JSON.parse(await readFile(new URL(import.meta.resolve('@hanamesh/lib-provision/package.json')),'utf8')).version);
     assert.equal(licenses.components['@hanamesh/lib-provision'].license,'SEE LICENSE IN LICENSE');
     assert.equal(licenses.components['@hanamesh/lib-provision'].source,manifest.dependencies['@hanamesh/lib-provision']);
@@ -72,7 +78,7 @@ test('NPM-APPHOST-01: actual packed manifest keeps devkit development-only and t
     for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies', 'devDependencies']) {
       for (const [name, spec] of Object.entries(manifest[field] ?? {})) {
         if(field==='devDependencies'&&name==='@hanamesh/devkit')assert.equal(spec,'^0.2.6');
-        else if(field==='devDependencies'&&name==='@hanamesh/release-platform-gate')assert.equal(spec,'file:vendor/hanamesh-release-platform-gate-0.1.12.tgz');
+        else if(field==='devDependencies'&&name==='@hanamesh/release-platform-gate')assert.equal(spec,'file:vendor/hanamesh-release-platform-gate-0.1.13.tgz');
         else if(field==='devDependencies'&&name==='@hanamesh/core'){
           assert.equal(spec,'file:vendor/hanamesh-core-0.3.33.tgz');
           const proof=JSON.parse(await readFile(new URL('../vendor/core-fixture.json',import.meta.url),'utf8'));
