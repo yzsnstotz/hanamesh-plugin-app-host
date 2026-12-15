@@ -82,3 +82,37 @@ peer 范围保留输入要求：`@deepseek-ai/cordis ^4.0.2` 与 `@deepseek-ai/s
 In Settings → 安装环境, save the named source/version/storage settings if desired, then click 准备安装环境. Review the platform, exact version, URL, archive/extracted sizes, disk budget and license. Only 确认下载并准备 begins acquisition. Progress exposes download, SHA verification, extraction, independent Node check and promotion; 取消准备 aborts that one operation. Refresh failure is visible and does not silently retry. Successful preparation automatically rebinds later plugin operations; no DSH restart or manually entered path is needed. Existing configured Node is kept as an explicit advanced external mode.
 
 New runtime acquisition is executed by the already-running plugin host using public lib-provision APIs; it does not require the missing standalone Node to bootstrap, and does not use Electron as a guardian. All native evidence must use an unchanged official rc2 app plus isolated HOME/DSH_HOME/user-data-dir. Source/component tests and signed assets alone do not establish real-host or x64 native acceptance.
+
+## Building and verifying the integration
+
+Use Node.js 24.13.1 and pnpm 10.33.0 with isolated HOME and DSH_HOME.
+Keep Git operations inside the repository's credential guard.
+
+```sh
+node scripts/safe-git.mjs pnpm install --frozen-lockfile
+pnpm run check:toolchain
+pnpm run build
+pnpm test
+pnpm run test:contract
+pnpm run test:mutation
+pnpm run test:types
+pnpm run check:consistency
+pnpm run preflight
+```
+
+Use `pnpm run preflight:dsh <host-project>` to inspect host dependencies.
+The separate `test:native-driver` script needs `AH_DSH_UPSTREAM` pointing to
+a built upstream checkout. Use `pnpm pack --pack-destination <output-directory>`
+and `pnpm run verify:pack <path-to-tarball>` for the clean-consumer check.
+
+Use the package root for the host service, `./client` for view operations,
+`./client-ui` for DSH panels and `./dsh` for the explicit adapter.
+See [CONTRACT.md](CONTRACT.md) for ownership and recovery,
+[INSTALL_TARGET.md](INSTALL_TARGET.md) for catalog handoff and
+[SECURITY.md](SECURITY.md) for process and gateway boundaries.
+
+Both release scripts use the same target list in `release/installation-targets.json`.
+The mandatory platform check follows required and optional dependency paths
+across the declared targets. Inspect the frozen lock, package integrity and
+installer version when investigating a failure. A passing check on the
+developer machine alone cannot establish coverage of the target matrix.
