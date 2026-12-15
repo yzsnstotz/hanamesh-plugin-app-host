@@ -9,7 +9,7 @@ Install App Host separately if you want its application library in DSH 0.2.x. Th
 Use the published npm package. Replace `web` with your DSH profile name in both commands.
 
 ```sh
-dsh plugin --profile web add --save-exact @hanamesh/dsh-app-host@0.6.30
+dsh plugin --profile web add @hanamesh/dsh-app-host
 ```
 
 ## Find and open an app
@@ -28,7 +28,7 @@ dsh plugin --profile web remove @hanamesh/dsh-app-host
 
 ## Compatibility and limits
 
-App Host 0.6.30 declares DSH peers from 0.2.0-rc.2 up to, but excluding, 0.3.0-0. This excludes DSH 0.3 prereleases. Use Node.js 24.13.1 or later in the 24.x line. A fresh profile can report missing host peers. Check the DSH version if the library does not appear.
+App Host declares DSH peers from 0.2.0-rc.2 up to, but excluding, 0.3.0-0. This excludes DSH 0.3 prereleases. Use Node.js 24.13.1 or later in the 24.x line. A fresh profile can report missing host peers. Check the DSH version if the library does not appear.
 
 Only one plugin can provide the **Market** tab in **Extension Management**. If DSH Market (`dshmarket`) already provides it, App Host leaves that tab in place.
 
@@ -45,6 +45,6 @@ The mandatory release check (不可关闭) in `@hanamesh/release-platform-gate` 
 
 ## Links and license
 
-[HanaMesh setup guide](https://market.hanamesh.com/en/connect) · [App Host 0.6.30 npm manifest](https://registry.npmjs.org/@hanamesh%2Fdsh-app-host/0.6.30) · [License](LICENSE)
+[HanaMesh setup guide](https://market.hanamesh.com/en/connect) · [App Host npm manifest](https://registry.npmjs.org/@hanamesh%2Fdsh-app-host/latest) · [License](LICENSE)
 
 App Host code and documentation use the MIT license. Dependencies, including the bundled provision library, retain their own licenses.
