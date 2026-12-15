@@ -90,3 +90,103 @@ test('I27 F02 observed legacy manifest at the HanaMesh view is refused before a 
  const {readFile}=await import('node:fs/promises');const observed=JSON.parse(await readFile(new URL('./fixtures/i27-live-manifest.json',import.meta.url),'utf8'));
  let calls=0;await assert.rejects(loadCatalog({sources:[{manifestUrl:'https://market.hanamesh.com/catalog-source.json?view=hanamesh',enabled:true}],fetchImpl:async()=>{calls++;return Response.json(observed);}}),error=>error.code==='INVALID_CATALOG_MANIFEST'&&error.message==='Catalog endpoint must retain the selected view.');assert.equal(calls,1,'no legacy page fetch, retry or fallback');
 });
+
+// api-contracts 0.38.1 httpCard.installMethods. A marketplace is an observation, never a package target.
+const marketplaceSource={repo:'o/memvault',ref:'a'.repeat(40)};
+const marketplaceMethod=(channel,kind='agent')=>({
+  channel,kind,spec:'memvault@memvault',command:null,allowBuild:[],sourceId:'awesome',sourceRef:'o/memvault',
+});
+const marketplaceEntry=(id,installMethods)=>({
+  id,itemId:id,packageName:null,name:id,displayName:id,summary:'ok',catalogKind:'entry',
+  source:{sourceId:'awesome',sourceRef:'o/memvault',sourceLinks:[]},...(installMethods?{installMethods}:{}),
+});
+const marketplacePage=(...methods)=>page([marketplaceEntry('control'),marketplaceEntry('case',methods)]);
+function rejectMethods(...methods){
+  assert.throws(()=>validateProviderPage(marketplacePage(...methods)),
+    {code:'INVALID_CATALOG_PAGE',message:'Invalid catalog installation method.'},JSON.stringify(methods));
+}
+
+for(const channel of ['claude','codex'])test(`HC31 ${channel} marketplace source survives a two-card page without granting installation`,()=>{
+  const method=marketplaceMethod(channel);
+  const basePage=marketplacePage(method);
+  assert.deepEqual(validateProviderPage(basePage),basePage);
+  const sourced=marketplacePage({...method,marketplaceSource});
+  const result=validateProviderPage(structuredClone(sourced));
+  assert.deepEqual(result,sourced);
+  assert.equal(itemKind(result.items[1]),'listing');
+  rejectMethods({...method,unknown:true});
+  rejectMethods({...method,marketplaceSource,unknown:true});
+  assert.deepEqual(validateProviderPage(basePage),basePage);
+});
+
+test('HC32 only Claude and Codex agent methods may add a marketplace source',()=>{
+  for(const channel of ['claude','codex','antigravity','dsh','hanamesh']){
+    for(const kind of ['agent','github','npm']){
+      const method=marketplaceMethod(channel,kind);
+      const original=marketplacePage(method);
+      assert.deepEqual(validateProviderPage(original),original);
+      if(kind!=='agent'||!['claude','codex'].includes(channel))rejectMethods({...method,marketplaceSource});
+    }
+  }
+});
+
+test('HC33 marketplace source requires exactly two strings with complete repo and ref matches',()=>{
+  const {repo,ref}=marketplaceSource;
+  const method=marketplaceMethod('codex');
+  for(const invalid of [undefined,null,false,0,'',[],[marketplaceSource],{},{repo},{ref},{repo,ref,unknown:true},
+    ...[null,42,[repo],'','o','/r','o/','o//r','o/r/x','O/r','o/R',' o/r','o/r\n','o/r@x'].map(repo=>({repo,ref})),
+    ...[null,42,[ref],'','main',ref.slice(1),ref+'a',ref.toUpperCase(),'g'+ref.slice(1),ref+'\n'].map(ref=>({repo,ref})),
+  ])rejectMethods({...method,marketplaceSource:invalid});
+  for(const key of ['channel','kind','spec','command','allowBuild','sourceId','sourceRef']){
+    const incomplete={...method,marketplaceSource};
+    delete incomplete[key];
+    rejectMethods(incomplete);
+  }
+});
+
+test('HC34 both repo segments accept the full alphabet and ref accepts 40 lowercase hex digits',()=>{
+  for(const repo of ['0/a','a0_.-/-._9z']){
+    const input=marketplacePage({...marketplaceMethod('claude'),marketplaceSource:{repo,ref:'0123456789abcdef'.repeat(2)+'01234567'}});
+    assert.deepEqual(validateProviderPage(input),input);
+  }
+});
+
+test('HC35 a neighboring method cannot supply the required channel, kind or source fields',()=>{
+  const valid={...marketplaceMethod('claude'),marketplaceSource};
+  const other=marketplaceMethod('codex');
+  for(const methods of [[valid,other],[other,valid]]){
+    const input=marketplacePage(...methods);
+    assert.deepEqual(validateProviderPage(input),input);
+  }
+  for(const invalid of [
+    {...marketplaceMethod('dsh'),marketplaceSource},
+    {...marketplaceMethod('codex','npm'),marketplaceSource},
+    {...other,marketplaceSource:{ref:marketplaceSource.ref}},
+  ]){
+    rejectMethods(valid,invalid);
+    rejectMethods(invalid,valid);
+    rejectMethods(other,invalid);
+    rejectMethods(invalid,other);
+  }
+});
+
+test('HC36 marketplace listings preserve adjacent reviewed targets and cannot substitute for them',async t=>{
+  const listing=marketplaceEntry('market',[{...marketplaceMethod('codex'),marketplaceSource}]);
+  const reviewed=reviewedNpmItem(item());
+  const mixed=page([listing,reviewed]);
+  const noTarget=page([{...listing,oneClickInstall:{allowed:true,reason:null}}]);
+  const mock=provider([mixed,mixed,page([listing],{nextCursor:'next',total:2}),page([reviewed]),mixed,noTarget]);
+  const service=await library(mock);
+  t.after(()=>service.close());
+  const {items}=await service.list({category:''});
+  assert.deepEqual(items.map(row=>row.kind),['listing','application']);
+  assert.equal(items[0].installTarget,undefined);
+  assert.deepEqual(items[0].installMethods,listing.installMethods);
+  for(const location of ['same page','next page']){
+    const result=await service.resolveTarget({itemId:reviewed.id});
+    assert.deepEqual(result.item.installTarget,reviewed.installMethods[0].target,location);
+  }
+  await assert.rejects(service.resolveTarget({itemId:listing.id}),{code:'NOT_INSTALLABLE'});
+  await assert.rejects(service.resolveTarget({itemId:listing.id}),{code:'NOT_INSTALLABLE',message:'This catalog entry has no fixed package installation target for the requested package.'});
+  assert.equal(mock.calls.length,12);
+});
