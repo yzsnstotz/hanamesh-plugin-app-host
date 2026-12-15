@@ -138,7 +138,7 @@ function validateHanaItem(item,maxSourceLinks){
     requireCondition(Array.isArray(item.installMethods),'INVALID_CATALOG_PAGE','Invalid catalog installation methods.');
     for(const method of item.installMethods){
       requireCondition(own(method,['channel','kind','spec','command','allowBuild','sourceId','sourceRef','npmOwnership','target','targetUnavailableReason'])&&
-        ['hanamesh','dsh','claude','codex'].includes(method.channel)&&['npm','github','agent'].includes(method.kind)&&
+        ['hanamesh','dsh','claude','codex','antigravity'].includes(method.channel)&&['npm','github','agent'].includes(method.kind)&&
         textWithin(method.spec,4096,true)&&(method.command===null||textWithin(method.command,4096,true))&&
         textWithin(method.sourceId,120,true)&&textWithin(method.sourceRef,512,true)&&Array.isArray(method.allowBuild)&&
         method.allowBuild.every(entry=>textWithin(entry,2048,true)),
