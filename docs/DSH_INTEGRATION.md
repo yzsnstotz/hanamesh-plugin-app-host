@@ -116,3 +116,13 @@ The mandatory platform check follows required and optional dependency paths
 across the declared targets. Inspect the frozen lock, package integrity and
 installer version when investigating a failure. A passing check on the
 developer machine alone cannot establish coverage of the target matrix.
+
+## Release candidate 0.6.32
+
+本次开发候选为 `0.6.32`，合并 Antigravity 目录兼容修复。目录可以展示该渠道的安装信息，仍不授予 DSH 一键安装权限。发布前须按合批提交复审并核验产品包。
+
+开发依赖 `@hanamesh/release-platform-gate` **0.1.13** 来自 `hanamesh-docs/tools/release-platform-gate` 的 main 提交 `620820e73f958fb14a9fd86e2036319be842560b`。归档 SHA256 为 `42f9cbb8bc22e21f030430a4733fbecb2ef5b7ae2e50aa71a15ae44974585937`，文件摘要见 `vendor/release-platform-gate.json`。本工具不进入运行时。文档仓 [TLG13 独审记录](https://github.com/yzsnstotz/hanamesh-docs/blob/80dc879eec9b9b0c01d84f1bd711103bddc65b7c/prd/2026-12-15-TLG13独审.md)（`80dc879eec9b9b0c01d84f1bd711103bddc65b7c:prd/2026-12-15-TLG13独审.md`）确认上述源码增量及工具包 **PASS**。记录已通过 [PR #32](https://github.com/yzsnstotz/hanamesh-docs/pull/32) 合入。该结论不覆盖本仓产品包。
+
+`npm run release:publish` 会在本次调用内重新打包、检查并复核 SHA，再以 `--tag next` 发布该归档。用户级配置由 `--userconfig ~/.config/hanamesh/npmrc-publish` 指定，项目、全局和环境配置仍按 npm 规则生效。满 24 小时后，编排的独立任务仅在版本仍挂 `next`、为稳定版且比已有可比较的 `latest` 更新等条件满足时才提升到 `latest`。
+
+`DSH_PNPM_PLATFORM_CLOSURE` 是不可关闭的正确性不变量（disableable:false）。历史 DSH bundled pnpm 11.7.0 位于 pnpm#12297 风险系列，修复收录于 pnpm 11.23.0。原始 HanaMesh 挂起进程首错仍未找回，不能宣称历史身份/归因已闭合。合法 optional 平台字段和完整强 SRI 也不能独自证明安装器会退出。

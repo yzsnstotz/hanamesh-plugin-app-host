@@ -1,16 +1,11 @@
 {
   "name": "@hanamesh/release-platform-gate",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "sourceRepository": "https://github.com/yzsnstotz/hanamesh-docs.git",
   "sourcePath": "tools/release-platform-gate",
-  "sourceRef": "fix/pg1-leoventory-installer-risk-20261109",
-  "sourceCommit": "95e54102f9380ea2e8e4d8a2e36eacd387c3f7e7",
-  "reviewTargetCommit": "95e54102f9380ea2e8e4d8a2e36eacd387c3f7e7",
-  "reviewCommit": "95e54102f9380ea2e8e4d8a2e36eacd387c3f7e7",
-  "reviewDocs": "a24716374e2d35b8dfaa21131ae654f8b141ba67",
-  "reviewReport": "prd/2026-11-09-R119b复审.md",
-  "reviewStatus": "PASS",
-  "archiveSha256": "caf78747649b1dd37cbe9ba331351c81f94a48dc9e779aee83c75336140068d1",
+  "sourceRef": "main",
+  "sourceCommit": "620820e73f958fb14a9fd86e2036319be842560b",
+  "archiveSha256": "42f9cbb8bc22e21f030430a4733fbecb2ef5b7ae2e50aa71a15ae44974585937",
   "invariant": "DSH_PNPM_PLATFORM_CLOSURE",
   "disableable": false,
   "dependencyShapeContract": "dependency-shapes-v1",
@@ -19,7 +14,7 @@
   "payload": [
     {
       "path": "package.json",
-      "sha256": "d29a7ca1c32963bd29e16734cd34731399422b96351cac1a2d6502a1a1908f3e"
+      "sha256": "1eb5956df891724812ec201e4712287b7fbdf9e01df3d141ed22ca35dad494ab"
     },
     {
       "path": "DEPENDENCY_SHAPES.md",
@@ -31,7 +26,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "cee53a9797f7d20e5fa9d4458a565e67c972c952e287fa904e32134323631242"
+      "sha256": "a963eba93999b125311f5207aa06dffcbefbd951d5229a085c88d3b6b1f9d6f3"
     },
     {
       "path": "cli.mjs",
@@ -43,7 +38,21 @@
     },
     {
       "path": "release.mjs",
-      "sha256": "02df94ce4debad788e17fcbf51f2ba43c43a04de0164b04712615df7ec5064da"
+      "sha256": "50518b37f416beaaa6726f66a6a30b579016e96a9abea298a76c7cb2a4254e95"
     }
-  ]
+  ],
+  "reviewTargetCommit": "620820e73f958fb14a9fd86e2036319be842560b",
+  "reviewCommit": "620820e73f958fb14a9fd86e2036319be842560b",
+  "reviewDocs": "80dc879eec9b9b0c01d84f1bd711103bddc65b7c",
+  "reviewReport": "prd/2026-12-15-TLG13独审.md",
+  "reviewStatus": "PASS",
+  "previousReview": {
+    "reviewTargetCommit": "95e54102f9380ea2e8e4d8a2e36eacd387c3f7e7",
+    "reviewCommit": "95e54102f9380ea2e8e4d8a2e36eacd387c3f7e7",
+    "reviewDocs": "a24716374e2d35b8dfaa21131ae654f8b141ba67",
+    "reviewReport": "prd/2026-11-09-R119b复审.md",
+    "reviewStatus": "PASS",
+    "version": "0.1.12",
+    "sourceCommit": "95e54102f9380ea2e8e4d8a2e36eacd387c3f7e7"
+  }
 }

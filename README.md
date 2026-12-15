@@ -39,7 +39,9 @@ The default catalog is hosted at `market.hanamesh.com`. You can review sources i
 <details>
 <summary>Installation compatibility for maintainers</summary>
 
-The mandatory release check (不可关闭) in `@hanamesh/release-platform-gate` 0.1.12 covers installer risks including pnpm 11.7.0. For `UNSUPPORTED_DEPENDENCY_SHAPE`, inspect the reported `shape`, `why`, `action` and `contract` fields.
+The mandatory release check (不可关闭) in `@hanamesh/release-platform-gate` 0.1.13 covers installer risks including pnpm 11.7.0. For `UNSUPPORTED_DEPENDENCY_SHAPE`, inspect the reported `shape`, `why`, `action` and `contract` fields.
+
+Release candidate notes are in [DSH integration](docs/DSH_INTEGRATION.md#release-candidate-0632).
 
 </details>
 
